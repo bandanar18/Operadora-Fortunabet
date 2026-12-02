@@ -2,7 +2,7 @@
 /**
  * Genera el manual en PDF de cada maquinita a partir de la matemática del catálogo VLT.
  *
- *   node scripts/generate-game-manuals.mjs              PDF de los 43 juegos
+ *   node scripts/generate-game-manuals.mjs              PDF de los 53 juegos
  *   node scripts/generate-game-manuals.mjs --capturas   además, renueva las capturas (API encendida)
  *   node scripts/generate-game-manuals.mjs --capturas-ayuda   renueva solo las capturas de ayuda
  *   node scripts/generate-game-manuals.mjs --solo=koi-dorado,fortunazoo
@@ -104,7 +104,9 @@ function slotSpecs(def, info, par) {
     ['Tipo de juego', ENGINE_LABEL[def.engine]],
     ['Rodillos y filas', `${def.cols} rodillos × ${def.rows} filas (${def.cols * def.rows} posiciones)`],
   ];
-  if (def.engine === 'lines') rows.push(['Líneas de pago', `${def.lines.length} líneas fijas, siempre activas`]);
+  if (info.chance?.kind === 'poker') rows.push(['Forma de pago', 'Mano de póquer de cinco cartas en la fila central']);
+  else if (def.engine === 'lines') rows.push(['Líneas de pago', `${def.lines.length} líneas fijas, siempre activas`]);
+  if (info.chance?.odds) rows.push(['Activación del bono', `${pct(info.chance.odds)} de las jugadas`]);
   if (def.engine === 'ways') rows.push(['Combinaciones', `${num(info.ways)} formas de ganar (ways), siempre activas`]);
   if (def.engine === 'anywhere') rows.push(['Formación de premios', `${def.tiers[0]} o más símbolos iguales en cualquier posición`]);
   rows.push(
@@ -126,9 +128,22 @@ function linesRules(def, info) {
   const f = def.feature;
   const special = [];
   const features = [];
+  if (info.chance?.kind === 'poker') {
+    return {
+      special: [],
+      features: [{ title: 'Póquer en la fila central', text: list(info.chance.rules) }],
+      formation: [
+        'Solo cuenta la fila central: sus cinco cartas forman una mano de póquer.',
+        'Se paga únicamente la mano más alta, según la tabla de manos.',
+        `La ganancia total de la ronda no supera ${num(def.maxWin)} veces la apuesta total.`,
+      ],
+    };
+  }
+  if (info.chance) features.push({ title: def.theme.cue, text: list([...info.chance.rules, info.chance.odds && `Se activa en ${pct(info.chance.odds)} de las jugadas.`]) });
+  const wildPay = info.paytable.find((p) => p.sym === 'W');
   if (info.symbols.W) special.push({ sym: 'W', title: `${symName(info, 'W')} · comodín`, text: list([
     'Sustituye a cualquier otro símbolo para completar una línea.',
-    `Una línea formada solo por comodines paga el premio del comodín (${mult(info.paytable.find((p) => p.sym === 'W').pays[0].x)} veces la apuesta total).`,
+    wildPay && `Una línea formada solo por comodines paga el premio del comodín (${mult(wildPay.pays[0].x)} veces la apuesta total).`,
     f?.type === 'respinLock' && 'Durante el respin se bloquea en su posición como cualquier otro símbolo.',
   ]) });
   if (info.symbols.X) special.push({ sym: 'X', blank: true, title: 'Casilla vacía', text: list([
@@ -255,6 +270,14 @@ function cards(def, info, items) {
 }
 
 function paytable(def, info) {
+  const chance = info.chance?.paytable?.length
+    ? `<h3>${info.chance.kind === 'poker' ? 'Manos de póquer' : `Premios del bono · ${esc(def.theme.cue)}`}</h3>${table([info.chance.kind === 'poker' ? 'Mano' : 'Premio', 'Pago'], [...info.chance.paytable].sort((a, b) => b.x - a.x).map((r) => [`<strong>${esc(r.label)}</strong>`, `${mult(r.x)} × apuesta`]), 'pay')}`
+    : '';
+  if (!info.paytable.length) return chance + '<p class="small">Valores en veces la apuesta total.</p>';
+  return symbolPaytable(def, info) + chance;
+}
+
+function symbolPaytable(def, info) {
   const head = def.engine === 'lines'
     ? ['Símbolo', '', `${def.cols} en línea`]
     : ['Símbolo', '', ...info.paytable[0].pays.map((p) => (def.engine === 'ways' ? `${p.label} rodillos` : `${p.label.replace('-', ' a ').replace('+', ' o más')}`))];
@@ -535,7 +558,7 @@ function documentHtml(def, info, code, capture) {
       (r.special.length ? section('Símbolos especiales', cards(def, info, r.special)) : '')
         + section('Características del juego', cards(def, info, r.features))
         + section('Formación de ganancias', list(r.formation)),
-      section('Tabla de pagos', paytable(def, info)) + (def.engine === 'lines' ? section('Líneas de pago', linesDiagram(def)) : ''),
+      section('Tabla de pagos', paytable(def, info)) + (def.engine === 'lines' && info.chance?.kind !== 'poker' ? section('Líneas de pago', linesDiagram(def)) : ''),
     ];
     if (par) pages[1] += parSection(par);
   } else {

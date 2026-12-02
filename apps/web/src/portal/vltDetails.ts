@@ -15,6 +15,9 @@ export type VltGameInfo = {
   symbols?: Record<string, { n: string }>;
   roulette?: { wheel: number[]; boost: { count: number; values: number[] } | null };
   zoo?: { animals: { id: number; name: string }[]; payout: number };
+  /** Tragamonedas de azar (bingo, keno, cartas, póquer…): reglas propias del bono. */
+  chance?: { kind: string; rules: string[] } | null;
+  theme?: { cue?: string };
 };
 
 type Feature = { title: string; text: string };
@@ -75,7 +78,9 @@ export function gameGuide(game: VltGame, info?: VltGameInfo): Guide {
   }
 
   const features: Feature[] = [];
-  if (info?.symbols?.W) features.push({
+  const poker = info?.chance?.kind === 'poker';
+  if (info?.chance) features.push({ title: info.theme?.cue || 'Bono de azar', text: info.chance.rules.join(' ') });
+  if (info?.symbols?.W && !poker) features.push({
     title: 'Comodín',
     text: `El símbolo «${info.symbols.W.n}» sustituye símbolos de pago para completar combinaciones.`,
   });
@@ -111,7 +116,8 @@ export function gameGuide(game: VltGame, info?: VltGameInfo): Guide {
     { title: 'Retener rodillos', text: 'Mantiene los símbolos visibles hasta que se revela el resultado del siguiente giro manual. Es un efecto visual.' },
   );
 
-  const payment = info?.lines?.length ? `${info.lines.length} líneas fijas`
+  const payment = poker ? 'Manos de póquer en la fila central'
+    : info?.lines?.length ? `${info.lines.length} líneas fijas`
     : info?.ways ? `${number.format(info.ways)} formas de ganar`
       : info?.tiers?.length ? `Desde ${info.tiers[0]} símbolos iguales`
         : undefined;

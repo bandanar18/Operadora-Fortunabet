@@ -10,7 +10,7 @@ import { createVltHandler, VLT_MOUNT } from './index.js';
 import { Ledger } from './ledger.js';
 import { CATALOG } from './games/catalog.js';
 
-test('los 43 juegos VLT abren, liquidan y reproducen una ronda demo', async () => {
+test('los 53 juegos VLT abren, liquidan y reproducen una ronda demo', async () => {
   const dataDir = await mkdtemp(path.join(tmpdir(), 'fortunabet-vlt-test-'));
   const handler = createVltHandler({ dataDir });
   const server = createServer((request, response) => {
@@ -42,10 +42,10 @@ test('los 43 juegos VLT abren, liquidan y reproducen una ronda demo', async () =
 
   try {
     const games = await json('/games');
-    assert.equal(games.length, 43);
+    assert.equal(games.length, 53);
     assert.deepEqual(games.map(({ id }) => id), CATALOG.map(({ id }) => id));
     assert.deepEqual(Object.fromEntries(['tragamonedas', 'zoo', 'ruleta', 'carreras'].map((category) =>
-      [category, games.filter((game) => game.category === category).length])), { tragamonedas: 40, zoo: 1, ruleta: 1, carreras: 1 });
+      [category, games.filter((game) => game.category === category).length])), { tragamonedas: 50, zoo: 1, ruleta: 1, carreras: 1 });
     assert.equal(await json('/me'), null);
     const session = await json('/auth/demo', {});
     assert.equal(session.balance, 2000);
@@ -98,7 +98,8 @@ test('los 43 juegos VLT abren, liquidan y reproducen una ronda demo', async () =
       assert.equal(replay.ok, true, game.id);
       lastRound = round;
     }
-    assert.equal((await json('/history')).length, 44);
+    // El historial devuelve como máximo las 50 rondas más recientes.
+    assert.equal((await json('/history')).length, Math.min(50, games.length + 1));
     assert.equal((await json('/me')).balance, balance);
     assert.equal((await fetch(base + `/rounds/${lastRound.roundId}/verify`)).status, 401);
     for (const route of ['/play/desconocido', '/admin', '/auth/login', '/auth/register']) {
