@@ -1,0 +1,104 @@
+{
+  "id": "arcade-de-bolsillo",
+  "name": "Arcade de Bolsillo",
+  "engine": "lines",
+  "configHash": "6c112829f4b676d62a3d875c3a6d0e3c18f1b8120c71a63a65ac3f46e157593e",
+  "scale": 2.39569098595667,
+  "targetRtp": 96.1,
+  "spins": 5000000,
+  "rtp": 95.97789341543408,
+  "ci95": 0.4603111012987403,
+  "sd": 5.251463843376404,
+  "volatility": "Media",
+  "hitRate": 28.1254,
+  "featureEvery": 24,
+  "featureRtp": 27.57580876923394,
+  "baseRtp": 68.40208464620015,
+  "avgFeatureWin": 6.565387380834617,
+  "avgCascades": 0,
+  "maxWinX": 712.2769230769231,
+  "maxWinCap": 1200,
+  "cappedRounds": 0,
+  "distribution": [
+    {
+      "label": "0x",
+      "count": 3593730,
+      "pct": 71.8746
+    },
+    {
+      "label": "0–1x",
+      "count": 268355,
+      "pct": 5.367100000000001
+    },
+    {
+      "label": "1–2x",
+      "count": 541826,
+      "pct": 10.83652
+    },
+    {
+      "label": "2–5x",
+      "count": 369342,
+      "pct": 7.38684
+    },
+    {
+      "label": "5–10x",
+      "count": 162705,
+      "pct": 3.2541
+    },
+    {
+      "label": "10–20x",
+      "count": 42904,
+      "pct": 0.85808
+    },
+    {
+      "label": "20–50x",
+      "count": 17837,
+      "pct": 0.35674
+    },
+    {
+      "label": "50–100x",
+      "count": 2442,
+      "pct": 0.04884000000000001
+    },
+    {
+      "label": "100–500x",
+      "count": 681,
+      "pct": 0.01362
+    },
+    {
+      "label": "500–1000x",
+      "count": 178,
+      "pct": 0.00356
+    },
+    {
+      "label": "1000x+",
+      "count": 0,
+      "pct": 0
+    }
+  ],
+  "paytable": {
+    "W": [
+      220
+    ],
+    "H1": [
+      86.2
+    ],
+    "H2": [
+      59.9
+    ],
+    "H3": [
+      38.3
+    ],
+    "L1": [
+      21.6
+    ],
+    "L2": [
+      14.4
+    ],
+    "L3": [
+      7.19
+    ]
+  },
+  "generatedAt": "2026-11-27T15:54:00.357Z",
+  "elapsedMs": 80345
+}

@@ -1,0 +1,66 @@
+.brand-mark { position: relative; display: inline-flex; max-width: 100%; min-width: 0; }
+
+.brand-santa-hat {
+  position: absolute;
+  top: -24%;
+  left: 24%;
+  width: 13%;
+  aspect-ratio: 1.65;
+  pointer-events: none;
+  transform: translateX(-50%) rotate(-12deg);
+  filter: drop-shadow(0 1px 1px #0009);
+}
+
+.brand-santa-hat span {
+  position: absolute;
+  inset: 0 3% 12% 5%;
+  border-radius: 55% 48% 12% 15%;
+  background: linear-gradient(145deg, #ff6e78, #d1263c 59%, #9b1329);
+  clip-path: polygon(0 100%, 13% 49%, 30% 13%, 49% 0, 66% 4%, 85% 22%, 100% 59%, 82% 58%, 64% 44%, 75% 100%);
+}
+
+.brand-santa-hat::before,
+.brand-santa-hat::after {
+  position: absolute;
+  z-index: 1;
+  content: "";
+  background: linear-gradient(#fff, #dce5ea);
+}
+
+.brand-santa-hat::before { inset: auto 24% 0 2%; height: 28%; border-radius: 999px; }
+.brand-santa-hat::after { top: 40%; right: 0; width: 22%; aspect-ratio: 1; border-radius: 50%; }
+.fortuna-logo .brand-santa-hat { top: -16%; }
+
+.holiday-snow {
+  position: fixed;
+  z-index: 35;
+  inset: 0;
+  overflow: hidden;
+  pointer-events: none;
+}
+
+.holiday-snow span {
+  position: absolute;
+  top: -8px;
+  width: var(--snow-size);
+  height: var(--snow-size);
+  border-radius: 50%;
+  background: #f3f9ff;
+  opacity: var(--snow-opacity);
+  animation: holiday-snowfall var(--snow-duration) linear var(--snow-delay) infinite;
+}
+
+@keyframes holiday-snowfall {
+  from { transform: translate3d(0, 0, 0); }
+  to { transform: translate3d(var(--snow-drift), calc(100dvh + 12px), 0); }
+}
+
+@media (max-width: 600px) {
+  .holiday-snow span:nth-child(even) { display: none; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .holiday-snow { display: none; }
+  .holiday-snow span { animation: none; }
+}
+

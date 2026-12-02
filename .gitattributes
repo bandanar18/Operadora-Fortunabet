@@ -1,0 +1,12 @@
+deploy/aws/*.sh text eol=lf
+deploy/aws/*.service text eol=lf
+deploy/aws/nginx.conf text eol=lf
+
+# Archivos binarios: sin conversión de fin de línea
+*.pdf binary
+*.png binary
+*.jpg binary
+*.jpeg binary
+*.webp binary
+*.glb binary
+*.ico binary

@@ -1,0 +1,72 @@
+.catrina-game {
+  --display: Georgia, 'Times New Roman', serif;
+  --ui: 'Segoe UI', system-ui, sans-serif;
+  color: #fff1da;
+  background: #251723;
+  --cabinet-base: #352133;
+  --cabinet-trim: #dbb17b;
+  --cabinet-control: #4d2d3d;
+  --cabinet-title: #ffe2a9;
+  --cabinet-reel-light: #55334c;
+  --cabinet-reel-edge: #2d1b2e;
+}
+.catrina-game .stage { background: linear-gradient(#29172866, #211421dd), url('../assets/catrina/plaza.png') center / cover; }
+.catrina-game .stage::before { display: none; }
+.catrina-procession { display: flex; flex-direction: column; align-items: center; gap: 4px; width: 100%; height: 100%; }
+.catrina-procession-label { color: #dcbda9; font: 500 7px var(--ui); letter-spacing: .16em; text-align: center; }
+.catrina-candles { display: flex; align-items: center; justify-content: center; gap: 5px; width: min(100%, 430px); flex: 1; }
+.catrina-candle { display: flex; flex: 1; max-width: 69px; flex-direction: column; align-items: center; gap: 1px; padding: 1px 3px 4px; border-bottom: 1px solid #cf936344; border-radius: 50% 50% 3px 3px; transition: background .3s, transform .3s; }
+.candle-art { display: block; width: clamp(25px, 8.5vw, 44px); aspect-ratio: 44 / 47; background: url('../assets/catrina/symbols.png') 33.333333% 0 / 400% 300%; filter: brightness(.55) saturate(.6); transition: filter .3s; }
+.catrina-candle strong { font: 500 15px Georgia, serif; color: #bc9e95; }
+.catrina-candle.passed .candle-art { filter: brightness(.9) saturate(.8); }
+.catrina-candle.on { background: radial-gradient(ellipse at 50% 70%, #d4903544, transparent 75%); border-bottom-color: #ffcf87; transform: translateY(-2px); }
+.catrina-candle.on .candle-art { filter: brightness(1.25) drop-shadow(0 0 6px #eb993777); }
+.catrina-candle.on strong { color: #ffe2a9; }
+.catrina-game .catrina-tile { background: transparent; border-radius: 4px; box-shadow: none; }
+.catrina-symbol { display: block; width: min(100%, var(--cell)); aspect-ratio: 1; background: url('../assets/catrina/symbols.png') no-repeat; background-size: 400% 300%; filter: drop-shadow(0 3px 2px #180d1d77); }
+.catrina-game .tile .lab { bottom: 1%; color: #fff0cd; background: #9c5f39; border: 1px solid #e7bf81; border-radius: 3px; padding: 1px 3px; font: 600 calc(var(--cell) * .08) var(--ui); letter-spacing: .04em; }
+.catrina-game .t-wild { background: radial-gradient(ellipse, #f0bb6933, transparent 70%); }
+.catrina-game .t-scatter { background: radial-gradient(ellipse, #fba34133, transparent 70%); }
+.catrina-game .cell.hit .tile, .catrina-game .cell.sc .tile { animation: catrina-hit .6s ease-in-out infinite alternate; }
+@keyframes catrina-hit { to { transform: scale(1.07); background: #eea84c22; box-shadow: inset 0 0 0 1px #f7d29a88, 0 0 15px #eabc6555; filter: brightness(1.15); } }
+.catrina-game .cell.dim .tile { filter: brightness(.45) saturate(.6); }
+.catrina-reel-window { position: absolute; top: 0; height: 100%; overflow: hidden; z-index: 4; }
+.catrina-reel-belt { filter: blur(1.5px); }
+.catrina-reel-symbol { padding: 3px; }
+.catrina-game .m-sub { grid-column: 1 / -1; justify-content: center; gap: 8px; padding: 0; }
+.catrina-game .rtp-note { font: 400 10px var(--ui); color: #bfa6b3; opacity: 1; }
+.catrina-game .age-note { font: 400 8px var(--ui); color: #bfa6b3; border: 1px solid #ae8f994d; border-radius: 4px; padding: 2px; }
+.catrina-game button { transition: filter .18s, transform .18s, background .18s; }
+.catrina-game button:hover:not(:disabled) { filter: brightness(1.16); }
+.catrina-game button:active:not(:disabled) { transform: translateY(1px); }
+.catrina-game button:disabled { opacity: .35; cursor: default; }
+.catrina-game :focus-visible { outline: 2px solid #ffe2ac; outline-offset: 4px; }
+.catrina-game .sheet { background: #3e2538; color: #f6e6db; border: 1px solid #c5a07766; border-radius: 10px; --cell: 56px; }
+.catrina-game .sheet-head h2 { font-size: 26px; font-style: italic; }
+.catrina-game .stab { font: 500 12px var(--ui); border-radius: 5px; }
+.catrina-game .stab.on { background: #e3bc87; color: #4b2a37; }
+.catrina-game .pt-row { grid-template-columns: 56px 1fr auto; gap: 8px; }
+.catrina-game .pt-name, .catrina-game .pt-pays { font-size: 11px; font-weight: 500; }
+.catrina-game .pt-pays { max-width: 140px; }
+.catrina-game .overlay { background: radial-gradient(ellipse at 50% 40%, #67424ce6, #22132af5); backdrop-filter: blur(7px); }
+.catrina-game .ov-card, .catrina-game .gate { gap: 16px; }
+.catrina-game .ov-title { font: italic 500 clamp(34px, 8vw, 50px)/1.05 Georgia, serif; color: #ffe2b4; text-shadow: 0 2px 9px #261428; max-width: 12ch; }
+.catrina-game .ov-glyph { width: 150px; height: 150px; font-size: initial; --cell: 150px; }
+.catrina-game .ov-sub, .catrina-game .gate p { font: 400 13px/1.6 var(--ui); color: #ead6d6; max-width: 28ch; }
+.catrina-game .ov-btn { background: linear-gradient(#f7dcad, #cf9d68); color: #57323b; font: 600 14px var(--ui); border-radius: 6px; box-shadow: 0 4px #8b5e43; }
+.catrina-game .ghost-btn { font: 500 14px var(--ui); border-radius: 6px; }
+.catrina-game .ov-num { font: 500 clamp(40px, 10vw, 68px) Georgia, serif; color: #ffe9bf; }
+.catrina-game .ov-kicker { font: 500 10px var(--ui); color: #e4c3b4; }
+.catrina-game .float-win { font: 500 34px Georgia, serif; color: #fff0ca; text-shadow: 0 2px 7px #3a1c34, 0 0 18px #dbb16b77; }
+.catrina-game .particle { width: 12px; height: 22px; background: #e9a153; border: 1px solid #f5c681; border-radius: 70% 10% 70% 10%; }
+.catrina-game .toasts { width: min(90vw, 400px); }
+.catrina-game .toast { background: #5a3646; color: #f9e2c0; border: 1px solid #bfa07966; font: 500 13px var(--ui); border-radius: 6px; }
+.catrina-game .toast-error { background: #6a303c; }
+.catrina-game .fs-counter { top: 1px; font: 600 11px var(--ui); padding: 5px 12px; color: #583b36; background: #f5d4a0; border: 1px solid #ffe9bd; border-radius: 4px; }
+.catrina-game .free .board { box-shadow: 0 0 0 2px #88613e, 0 0 0 4px #ffe0a0, 0 0 0 7px #7f4c4b, 0 0 0 9px #c69359, 0 0 35px #e1ae5d44; }
+
+@media (max-height: 540px) and (orientation: landscape) {
+  .candle-art { width: 30px; }
+  .catrina-candle strong { font-size: 12px; }
+}
+@media (prefers-reduced-motion: reduce) { .catrina-game *, .catrina-game *::after { animation: none !important; transition: none !important; } .catrina-reel-belt { filter: none; } }

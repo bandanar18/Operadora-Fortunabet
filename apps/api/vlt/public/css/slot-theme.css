@@ -1,0 +1,143 @@
+.themed-stage {
+  background: var(--slot-scene, radial-gradient(ellipse at top, var(--bg2), var(--bg1)));
+}
+.themed-stage:has(.free) { background: var(--bonus-scene, var(--slot-scene)); }
+.themed-stage::before {
+  background: linear-gradient(180deg, #02061127, transparent 35%, #02061166);
+  opacity: 1;
+}
+.slot-cue { text-align: center; font-size: 11px; font-weight: 700; }
+.themed-machine[data-effect="pixel"] h1,
+.themed-machine[data-effect="radar"] h1,
+.themed-machine[data-effect="launch"] h1 { --display: 'Cascadia Mono', Consolas, monospace; }
+.themed-machine[data-effect="map"] h1,
+.themed-machine[data-effect="opera"] h1,
+.themed-machine[data-effect="clock"] h1 { --display: Georgia, 'Times New Roman', serif; }
+.slot-reel-window { position: absolute; inset-block: 0; overflow: hidden; }
+.slot-reel-belt { filter: blur(1.2px); }
+.themed-machine .cell .tile, .slot-reel-symbol .tile { background: transparent; box-shadow: none; }
+.themed-machine .cell :is(.t-wild, .t-mult, .t-scatter) {
+  background: radial-gradient(ellipse, color-mix(in srgb, var(--accent) 25%, transparent), transparent 72%);
+}
+.themed-machine .cell .t-blank { background: #0002; }
+.themed-machine .locked .tile {
+  outline: 2px solid var(--accent);
+  outline-offset: -3px;
+  box-shadow: inset 0 0 18px color-mix(in srgb, var(--accent) 46%, transparent);
+}
+[data-effect="vault"] .locked .tile { border: 3px double #ffe6a2; }
+[data-effect="frost"] .locked .tile {
+  background-image: repeating-conic-gradient(from -20deg at 20% 80%, #bde8ffce 0deg 1deg, transparent 2deg 19deg),
+    radial-gradient(circle at 50% 30%, var(--tile), var(--tile2));
+}
+[data-effect="pixel"] .t-wild {
+  clip-path: polygon(0 14%, 14% 14%, 14% 0, 86% 0, 86% 14%, 100% 14%, 100% 86%, 86% 86%, 86% 100%, 14% 100%, 14% 86%, 0 86%);
+  border-radius: 0;
+}
+
+.slot-symbol {
+  display: block;
+  width: 90%;
+  height: 90%;
+  object-fit: contain;
+  pointer-events: none;
+  filter: drop-shadow(0 3px 3px #0005);
+}
+.board .slot-symbol {
+  position: absolute;
+  inset: 0;
+  margin: auto;
+}
+.cell :is(.t-wild, .t-scatter, .t-mult) .slot-symbol { transform: translateY(-4%) scale(.92); }
+.ov-glyph .slot-symbol { width: min(120px, 24vw); height: auto; }
+.pt-tile .slot-symbol { width: 100%; height: 100%; }
+.pt-tile:has(.slot-symbol) .tile { background: transparent; box-shadow: none; }
+.tile:has(.slot-symbol) .mv {
+  position: absolute;
+  bottom: 3%;
+  padding-inline: .3em;
+  border-radius: .3em;
+  background: #171017e8;
+  color: #fff5da;
+  font: 900 calc(var(--cell) * .2) / 1.25 var(--ui);
+  text-shadow: none;
+}
+
+.slot-effect {
+  position: absolute;
+  inset: 3%;
+  z-index: 5;
+  opacity: 0;
+  pointer-events: none;
+  border-radius: 14px;
+  background: var(--effect-art, radial-gradient(ellipse at center, transparent 26%, var(--accent)));
+}
+
+[data-effect="vault"] {
+  --effect-art: repeating-conic-gradient(from 12deg, transparent 0deg 27deg, #ffc56c9c 29deg 31deg, transparent 33deg 45deg);
+  --effect-start: scale(1.2) rotate(-12deg);
+  --effect-end: scale(.94) rotate(0deg);
+}
+[data-effect="clock"] {
+  --effect-art: repeating-conic-gradient(from 0deg, transparent 0deg 27deg, #ffe1a999 28deg 30deg);
+  --effect-start: rotate(-30deg) scale(.92);
+  --effect-end: rotate(0deg) scale(1.08);
+}
+[data-effect="metal"], [data-effect="glass"], [data-effect="lava"] {
+  --effect-art: radial-gradient(ellipse at 50% 100%, #ff7937d1, #ff320d4f 52%, transparent 70%);
+  --effect-start: translateY(14%) scale(.92);
+  --effect-end: translateY(-8%) scale(1.08);
+}
+[data-effect="warm"], [data-effect="kitchen"], [data-effect="cacao"], [data-effect="alchemy"] {
+  --effect-art: radial-gradient(ellipse at 30% 90%, var(--accent), transparent 38%),
+    radial-gradient(ellipse at 76% 90%, var(--accent), transparent 47%);
+  --effect-start: translateY(16%) scaleY(.9);
+  --effect-end: translateY(-16%) scaleY(1.15);
+  --effect-opacity: .38;
+}
+[data-effect="frost"], [data-effect="crystal"], [data-effect="mirror"] {
+  --effect-art: conic-gradient(from 50deg at 20% 80%, transparent, #dbfaff93, transparent 22% 55%, #afe6ff80 60%, transparent 69%),
+    conic-gradient(from 240deg at 85% 20%, transparent, #f3e5ff8c, transparent 19%);
+  --effect-start: scale(.86) rotate(-3deg);
+  --effect-end: scale(1.07) rotate(3deg);
+}
+[data-effect="forest"], [data-effect="dunes"], [data-effect="altitude"], [data-effect="fossil"], [data-effect="map"] {
+  --effect-art: repeating-radial-gradient(ellipse at 18% 100%, transparent 0 12%, var(--accent) 13%, transparent 14% 21%);
+  --effect-opacity: .42;
+  --effect-start: translateY(12%) scale(.95);
+  --effect-end: translateY(-8%) scale(1.12);
+}
+[data-effect="neon"], [data-effect="pixel"], [data-effect="kart"] {
+  --effect-art: repeating-linear-gradient(180deg, transparent 0 7px, var(--accent) 8px 9px, transparent 10px 13px);
+  --effect-opacity: .34;
+  --effect-start: translateY(-12%);
+  --effect-end: translateY(12%);
+}
+[data-effect="train"], [data-effect="launch"], [data-effect="steam"], [data-effect="meteor"] {
+  --effect-art: linear-gradient(125deg, transparent 30%, var(--accent) 49%, transparent 67%);
+  --effect-opacity: .44;
+  --effect-start: translate(-24%, -12%);
+  --effect-end: translate(24%, 12%);
+}
+[data-effect="radar"], [data-effect="lighthouse"] {
+  --effect-art: conic-gradient(from 0deg at 50% 64%, transparent 0deg 10deg, var(--accent) 46deg, transparent 59deg);
+  --effect-start: rotate(-86deg) scale(1.19);
+  --effect-end: rotate(95deg) scale(1.19);
+}
+[data-effect="opera"] {
+  --effect-art: linear-gradient(135deg, #fc8375a3, transparent 45%),
+    linear-gradient(225deg, #ffcf83ad, transparent 45%);
+  --effect-start: scaleX(.6);
+  --effect-end: scaleX(1.2);
+}
+[data-effect="rhythm"], [data-effect="salsa"], [data-effect="carnival"] {
+  --effect-art: radial-gradient(ellipse at 13% 21%, #ff5580 0 1%, transparent 1.5%),
+    radial-gradient(ellipse at 24% 73%, #ffdb64 0 1%, transparent 1.5%),
+    radial-gradient(ellipse at 78% 35%, #71fbff 0 1%, transparent 1.5%),
+    radial-gradient(ellipse at 89% 80%, #f3bbff 0 1%, transparent 1.5%);
+  --effect-start: translateY(-10%) scale(.91);
+  --effect-end: translateY(10%) scale(1.09);
+}
+[data-effect="rhythm"] .slot-effect, [data-effect="salsa"] .slot-effect, [data-effect="carnival"] .slot-effect {
+  background-size: 30% 39%;
+}

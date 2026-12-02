@@ -1,0 +1,104 @@
+{
+  "id": "jukebox-de-medianoche",
+  "name": "Jukebox de Medianoche",
+  "engine": "lines",
+  "configHash": "13e96bc79a91e7c38aeb1ddee70f516fab34a28adb3544082014f4455d5700c5",
+  "scale": 2.036199651206849,
+  "targetRtp": 96,
+  "spins": 5000000,
+  "rtp": 95.99783839932918,
+  "ci95": 0.48451553879832676,
+  "sd": 5.527600412795895,
+  "volatility": "Media",
+  "hitRate": 26.15056,
+  "featureEvery": 43,
+  "featureRtp": 18.08659759999534,
+  "baseRtp": 77.91124079933385,
+  "avgFeatureWin": 7.749915416189761,
+  "avgCascades": 0,
+  "maxWinX": 850,
+  "maxWinCap": 850,
+  "cappedRounds": 13,
+  "distribution": [
+    {
+      "label": "0x",
+      "count": 3692472,
+      "pct": 73.84944
+    },
+    {
+      "label": "0–1x",
+      "count": 350702,
+      "pct": 7.0140400000000005
+    },
+    {
+      "label": "1–2x",
+      "count": 352047,
+      "pct": 7.04094
+    },
+    {
+      "label": "2–5x",
+      "count": 369501,
+      "pct": 7.39002
+    },
+    {
+      "label": "5–10x",
+      "count": 158565,
+      "pct": 3.1713
+    },
+    {
+      "label": "10–20x",
+      "count": 53441,
+      "pct": 1.06882
+    },
+    {
+      "label": "20–50x",
+      "count": 19701,
+      "pct": 0.39402
+    },
+    {
+      "label": "50–100x",
+      "count": 2720,
+      "pct": 0.0544
+    },
+    {
+      "label": "100–500x",
+      "count": 658,
+      "pct": 0.01316
+    },
+    {
+      "label": "500–1000x",
+      "count": 193,
+      "pct": 0.00386
+    },
+    {
+      "label": "1000x+",
+      "count": 0,
+      "pct": 0
+    }
+  ],
+  "paytable": {
+    "W": [
+      220
+    ],
+    "H1": [
+      106
+    ],
+    "H2": [
+      59
+    ],
+    "H3": [
+      34.6
+    ],
+    "L1": [
+      18.3
+    ],
+    "L2": [
+      12.2
+    ],
+    "L3": [
+      8.14
+    ]
+  },
+  "generatedAt": "2026-11-27T15:53:59.041Z",
+  "elapsedMs": 79049
+}

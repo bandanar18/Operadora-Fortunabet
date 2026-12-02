@@ -1,0 +1,273 @@
+@import 'tailwindcss';
+
+@theme {
+  --color-selva-950: #090909;
+  --color-selva-900: #151515;
+  --color-selva-800: #222222;
+  --color-selva-700: #62471e;
+  --color-selva-600: #7b5c2c;
+  --color-selva-500: #936e34;
+  --color-oro-300: #f8dfa0;
+  --color-oro-400: #f0cb72;
+  --color-oro-500: #d9aa4b;
+  --color-oro-600: #bf8a30;
+  --font-sans: ui-sans-serif, system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
+  /* Portada de la casa de apuestas: titulares condensados y la firma "Bet". */
+  --font-display: 'Barlow Condensed', 'Arial Narrow', ui-sans-serif, system-ui, sans-serif;
+  --font-script: 'Kaushan Script', 'Brush Script MT', cursive;
+}
+
+html,
+body,
+#root {
+  min-height: 100%;
+}
+
+/* Tinta del texto que va directo sobre el fondo de la página (--ink) y del texto secundario (--muted). */
+:root {
+  --ink: var(--color-selva-900);
+  --muted: rgb(0 0 0 / 0.5);
+}
+/*
+ * Sitio del jugador: fondo oscuro como las casas de apuestas. Las tarjetas y ventanas siguen claras (lectura cómoda)
+ * y recuperan la tinta oscura; lo que va directo sobre el fondo usa tinta blanca.
+ */
+.player-dark {
+  --ink: #fff;
+  --muted: rgb(255 255 255 / 0.6);
+  color: #ededed;
+  background:
+    radial-gradient(1000px 440px at 85% -10%, rgb(217 170 75 / 0.055), transparent 60%),
+    linear-gradient(180deg, #131313 0%, #0d0d0d 55%, #090909 100%);
+  background-attachment: fixed;
+}
+/* Ventanas emergentes: siguen claras, con tinta oscura (en la capa base, así los colores propios de cada pieza mandan). */
+@layer base {
+  .player-dark .surface {
+    --ink: var(--color-selva-900);
+    --muted: rgb(0 0 0 / 0.5);
+    color: #1a1918;
+  }
+  .player-dark .surface :is(input, select, textarea) {
+    color: #1a1918;
+  }
+}
+/*
+ * Adapta las superficies claras a la interfaz oscura del jugador.
+ * Las ventanas emergentes, los acentos y los avisos conservan su contraste propio.
+ */
+@scope (.player-dark) to (
+    .surface,
+    .btn-accent,
+    .btn-oro-gradient,
+    [class~='bg-amber-50'],
+    [class~='bg-amber-100'],
+    [class~='bg-amber-300'],
+    [class~='bg-amber-400'],
+    [class~='bg-amber-300/90'],
+    [class~='bg-emerald-50'],
+    [class~='bg-emerald-100'],
+    [class~='bg-sky-50'],
+    [class~='bg-sky-100'],
+    [class~='bg-red-50'],
+    [class~='bg-red-100'],
+    [class~='bg-orange-100'],
+    [class~='bg-stone-100'],
+    [class~='bg-slate-50'],
+    [class^='from-oro'],
+    [class*=' from-oro'],
+    [class^='from-amber'],
+    [class*=' from-amber'],
+    [class^='from-slate-300'],
+    [class*=' from-slate-300'],
+    [class^='bg-oro'],
+    [class*=' bg-oro']
+  ) {
+  .card {
+    background-color: var(--color-selva-900);
+    --tw-ring-color: rgb(255 255 255 / 0.08);
+    box-shadow: 0 10px 30px rgb(0 0 0 / 0.3);
+    color: #ededed;
+    --ink: #fff;
+    --muted: rgb(255 255 255 / 0.55);
+  }
+  [class~='bg-white'] {
+    background-color: var(--color-selva-800);
+  }
+  :is([class~='bg-white/85'], [class~='bg-white/60']) {
+    background-color: rgb(255 255 255 / 0.05);
+  }
+  [class~='bg-white/95'] {
+    background-color: rgb(16 16 16 / 0.95);
+  }
+  :is([class~='bg-black/5'], [class~='bg-black/[0.03]'], [class~='bg-selva-900/[0.02]'], [class~='bg-selva-900/[0.03]'], [class~='bg-selva-900/[0.04]']) {
+    background-color: rgb(255 255 255 / 0.06);
+  }
+  [class~='bg-black/10'] {
+    background-color: rgb(255 255 255 / 0.1);
+  }
+  :is([class~='ring-black/5'], [class~='ring-black/10']) {
+    --tw-ring-color: rgb(255 255 255 / 0.1);
+  }
+  :is([class~='border-black/5'], [class~='border-black/10']) {
+    border-color: rgb(255 255 255 / 0.1);
+  }
+  [class~='divide-black/5'] > :not(:last-child) {
+    border-color: rgb(255 255 255 / 0.08);
+  }
+  :is(.bg-white, .bg-white\/85, input, select, textarea) {
+    color: #ededed;
+  }
+  [class~='text-selva-900'] {
+    color: #f5f5f5;
+  }
+  :is([class~='text-selva-700'], [class~='text-selva-800']) {
+    color: var(--color-oro-400);
+  }
+  :is([class~='text-black/20'], [class~='text-black/30'], [class~='text-black/35']) {
+    color: rgb(255 255 255 / 0.42);
+  }
+  :is([class~='text-black/40'], [class~='text-black/45']) {
+    color: rgb(255 255 255 / 0.45);
+  }
+  :is([class~='text-black/50'], [class~='text-black/55']) {
+    color: rgb(255 255 255 / 0.58);
+  }
+  :is([class~='text-black/60'], [class~='text-black/70']) {
+    color: rgb(255 255 255 / 0.72);
+  }
+  .input {
+    color-scheme: dark;
+    background-color: #101010;
+    border-color: rgb(255 255 255 / 0.14);
+    color: #fff;
+  }
+  .label {
+    color: rgb(255 255 255 / 0.7);
+  }
+  .input::placeholder {
+    color: rgb(255 255 255 / 0.4);
+  }
+  .btn-ghost {
+    background: rgb(255 255 255 / 0.1);
+    color: #fff;
+  }
+}
+
+/* Botones secundarios dentro de las ventanas emergentes (claras): vuelven a su estilo claro. */
+.player-dark .surface .btn-ghost {
+  background: rgb(0 0 0 / 0.05);
+  color: var(--color-selva-900);
+}
+
+body {
+  background: #f4f4f3;
+  overscroll-behavior-y: none;
+  -webkit-text-size-adjust: 100%;
+  color: #1a1918;
+  -webkit-tap-highlight-color: transparent;
+}
+
+@utility card {
+  @apply rounded-2xl bg-white shadow-sm ring-1 ring-black/5;
+}
+@utility btn {
+  @apply inline-flex cursor-pointer items-center justify-center gap-2 rounded-xl px-4 py-2.5 text-sm font-semibold transition disabled:cursor-not-allowed disabled:opacity-50;
+}
+@utility btn-primary {
+  @apply btn bg-selva-700 text-white hover:bg-selva-600;
+}
+@utility btn-accent {
+  @apply btn bg-oro-500 text-selva-950 hover:bg-oro-300;
+}
+/* Botón dorado con brillo. */
+@utility btn-oro-gradient {
+  @apply btn bg-gradient-to-b from-oro-400 to-oro-600 font-bold text-selva-950 shadow-[0_0_18px_rgba(217,170,75,.4)] hover:brightness-105;
+}
+/* Titulares de la casa de apuestas: condensados, en cursiva y mayúsculas. */
+@utility title-display {
+  font-family: var(--font-display);
+  font-style: italic;
+  font-weight: 800;
+  text-transform: uppercase;
+  letter-spacing: 0.01em;
+  line-height: 1;
+}
+/* Paso numerado (1, 2, 3) delante de cada titular de la pantalla de juego. */
+@utility step-badge {
+  @apply inline-flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-gradient-to-b from-oro-400 to-oro-600 text-lg text-selva-950 not-italic shadow-[0_0_10px_rgba(217,170,75,.35)];
+}
+@utility btn-ghost {
+  @apply btn bg-black/5 text-selva-900 hover:bg-black/10;
+}
+@utility btn-danger {
+  @apply btn bg-red-600 text-white hover:bg-red-500;
+}
+@utility input {
+  @apply w-full rounded-xl border border-black/10 bg-white px-3 py-2.5 text-base outline-none sm:text-sm focus:border-selva-600 focus:ring-2 focus:ring-selva-600/20;
+}
+@utility label {
+  @apply mb-1 block text-xs font-medium text-black/60;
+}
+@utility badge {
+  @apply inline-flex items-center rounded-full px-2 py-0.5 text-xs font-medium whitespace-nowrap;
+}
+
+@layer components {
+  .table-base {
+    @apply w-full text-left text-sm;
+  }
+  .table-base th {
+    @apply border-b border-black/10 px-3 py-2 text-xs font-medium tracking-wide text-black/50 uppercase;
+  }
+  .table-base td {
+    @apply border-b border-black/5 px-3 py-2 align-top;
+  }
+}
+
+/* Mobile-first: la mayoría de jugadores entra desde el teléfono (docs/Animalitos_de_Merida_MER-05.md §14). */
+@utility no-scrollbar {
+  scrollbar-width: none;
+  &::-webkit-scrollbar {
+    display: none;
+  }
+}
+/* Objetivos táctiles cómodos en pantallas táctiles. */
+@media (pointer: coarse) {
+  button,
+  a,
+  select {
+    touch-action: manipulation;
+  }
+}
+
+/* ───────── Backoffice: paleta sobria (las páginas del admin heredan estos tokens sin cambiar su código) ───────── */
+.admin-theme {
+  font-family: 'Inter', ui-sans-serif, system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
+  font-feature-settings: 'cv11', 'ss01';
+  color: #0f172a;
+  --ink: var(--color-selva-900);
+}
+.admin-theme .card {
+  border-radius: 0.875rem;
+  box-shadow: 0 1px 2px rgb(15 23 42 / 0.04), 0 1px 3px rgb(15 23 42 / 0.04);
+  --tw-ring-color: rgb(15 23 42 / 0.07);
+}
+.admin-theme .btn {
+  border-radius: 0.625rem;
+}
+.admin-theme .input {
+  border-radius: 0.625rem;
+}
+.admin-theme main h1 {
+  letter-spacing: -0.015em;
+}
+.admin-theme .table-base th {
+  background: #f8fafc;
+  color: #64748b;
+  font-size: 11px;
+  letter-spacing: 0.06em;
+}
+.admin-theme .table-base tbody tr:hover td {
+  background: #f8fafc;
+}

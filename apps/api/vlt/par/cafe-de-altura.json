@@ -1,0 +1,104 @@
+{
+  "id": "cafe-de-altura",
+  "name": "Café de Altura",
+  "engine": "lines",
+  "configHash": "06cb02258763e1d8f065853a27aff2cacdf93b76807a6366f7edb4bda55095a0",
+  "scale": 1,
+  "targetRtp": 96,
+  "spins": 5000000,
+  "rtp": 95.78382643959989,
+  "ci95": 0.4605593346264641,
+  "sd": 5.254295815800237,
+  "volatility": "Media",
+  "hitRate": 19.9321,
+  "featureEvery": 44,
+  "featureRtp": 34.94613744001965,
+  "baseRtp": 60.83768899958025,
+  "avgFeatureWin": 15.503503620110932,
+  "avgCascades": 0,
+  "maxWinX": 243.12,
+  "maxWinCap": 900,
+  "cappedRounds": 0,
+  "distribution": [
+    {
+      "label": "0x",
+      "count": 4003395,
+      "pct": 80.06790000000001
+    },
+    {
+      "label": "0–1x",
+      "count": 229077,
+      "pct": 4.5815399999999995
+    },
+    {
+      "label": "1–2x",
+      "count": 217696,
+      "pct": 4.3539200000000005
+    },
+    {
+      "label": "2–5x",
+      "count": 332011,
+      "pct": 6.640219999999999
+    },
+    {
+      "label": "5–10x",
+      "count": 95359,
+      "pct": 1.9071799999999999
+    },
+    {
+      "label": "10–20x",
+      "count": 89956,
+      "pct": 1.7991199999999998
+    },
+    {
+      "label": "20–50x",
+      "count": 26426,
+      "pct": 0.52852
+    },
+    {
+      "label": "50–100x",
+      "count": 3006,
+      "pct": 0.06012
+    },
+    {
+      "label": "100–500x",
+      "count": 3074,
+      "pct": 0.06148
+    },
+    {
+      "label": "500–1000x",
+      "count": 0,
+      "pct": 0
+    },
+    {
+      "label": "1000x+",
+      "count": 0,
+      "pct": 0
+    }
+  ],
+  "paytable": {
+    "W": [
+      98.3
+    ],
+    "H1": [
+      51.4
+    ],
+    "H2": [
+      30.6
+    ],
+    "H3": [
+      19.7
+    ],
+    "L1": [
+      10.9
+    ],
+    "L2": [
+      7.65
+    ],
+    "L3": [
+      4.37
+    ]
+  },
+  "generatedAt": "2026-11-27T15:51:44.232Z",
+  "elapsedMs": 51911
+}

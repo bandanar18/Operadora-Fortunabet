@@ -1,0 +1,104 @@
+{
+  "id": "forja-de-titanio",
+  "name": "Forja de Titanio",
+  "engine": "lines",
+  "configHash": "aaf15cb98d4900eb9a4391785cf292520d4103742d73d1112e831f21f1c8d0dc",
+  "scale": 1,
+  "targetRtp": 96,
+  "spins": 5000000,
+  "rtp": 95.8977927560419,
+  "ci95": 0.4821105623571775,
+  "sd": 5.500163214802552,
+  "volatility": "Media",
+  "hitRate": 29.83386,
+  "featureEvery": 60,
+  "featureRtp": 20.775889977776433,
+  "baseRtp": 75.12190277826545,
+  "avgFeatureWin": 12.428447499327866,
+  "avgCascades": 0,
+  "maxWinX": 449.46666666666675,
+  "maxWinCap": 1200,
+  "cappedRounds": 0,
+  "distribution": [
+    {
+      "label": "0x",
+      "count": 3508307,
+      "pct": 70.16614
+    },
+    {
+      "label": "0–1x",
+      "count": 541459,
+      "pct": 10.82918
+    },
+    {
+      "label": "1–2x",
+      "count": 306105,
+      "pct": 6.1221
+    },
+    {
+      "label": "2–5x",
+      "count": 447766,
+      "pct": 8.95532
+    },
+    {
+      "label": "5–10x",
+      "count": 134124,
+      "pct": 2.68248
+    },
+    {
+      "label": "10–20x",
+      "count": 45894,
+      "pct": 0.91788
+    },
+    {
+      "label": "20–50x",
+      "count": 11751,
+      "pct": 0.23502
+    },
+    {
+      "label": "50–100x",
+      "count": 2106,
+      "pct": 0.04212
+    },
+    {
+      "label": "100–500x",
+      "count": 2488,
+      "pct": 0.04976
+    },
+    {
+      "label": "500–1000x",
+      "count": 0,
+      "pct": 0
+    },
+    {
+      "label": "1000x+",
+      "count": 0,
+      "pct": 0
+    }
+  ],
+  "paytable": {
+    "W": [
+      131
+    ],
+    "H1": [
+      67.9
+    ],
+    "H2": [
+      37.6
+    ],
+    "H3": [
+      21.9
+    ],
+    "L1": [
+      11.5
+    ],
+    "L2": [
+      6.27
+    ],
+    "L3": [
+      3.13
+    ]
+  },
+  "generatedAt": "2026-11-27T15:53:39.525Z",
+  "elapsedMs": 81415
+}

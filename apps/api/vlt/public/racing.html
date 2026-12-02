@@ -1,0 +1,124 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#0a1712">
+  <meta name="description" content="Ocho caballos, una pista y tres tipos de apuesta: Ganador, Place y Show.">
+  <title>Hipódromo Royale · VLT</title>
+  <link rel="icon" href="/marca/operadora-icon.png">
+  <link rel="stylesheet" href="/api/v1/vlt/css/racing.css">
+  <link rel="stylesheet" href="/api/v1/vlt/css/help-center.css">
+  <link rel="preload" href="/api/v1/vlt/assets/racing/grounds.png" as="image">
+  <link rel="stylesheet" href="/api/v1/vlt/css/vintage.css">
+</head>
+<body class="vlt-vintage racing-game">
+  <header class="topbar">
+    <a href="/productos#juegos" target="_top" class="back" aria-label="Volver al catálogo">←</a>
+    <h1>Hipódromo <em>Royale</em></h1>
+    <div class="cabinet-tools">
+      <button type="button" id="rulesBtn">Ayuda</button>
+      <button type="button" id="historyBtn">Historial</button>
+    </div>
+    <div class="account"><strong id="balance">—</strong><small><span id="mode">INVITADO</span> · Créditos</small></div>
+  </header>
+  <main class="broadcast" aria-label="Hipódromo virtual" data-panel="horses">
+    <div class="broadcast-head">
+      <div class="track-id"><strong>Royal Park</strong><span id="conditions">—</span></div>
+      <span id="raceState" role="status">Preparando la pista</span>
+      <button type="button" id="sound" aria-pressed="false" aria-label="Sonido"></button>
+    </div>
+
+    <div class="viewport">
+      <div class="scene">
+        <canvas id="track" role="img" aria-label="Pista virtual de ocho caballos"></canvas>
+        <section id="photoFinish" class="photo-finish" aria-label="Foto finish" hidden>
+          <h2 class="photo-finish-title">Foto finish</h2>
+          <ol id="photoPodium" class="photo-podium" aria-label="Tres primeros puestos" aria-live="polite"></ol>
+        </section>
+        <div id="countdown" hidden></div>
+        <button type="button" id="skip" class="skip" hidden>Ver llegada</button>
+        <div class="distance"><span id="distanceLeft">Esperando tu apuesta</span><div><i id="progress"></i></div></div>
+      </div>
+
+      <div id="raceMenus" class="race-menus">
+        <div class="panel-switch" role="group" aria-label="Paneles de juego">
+          <button type="button" id="showHorses" aria-pressed="true" aria-controls="program">Caballos</button>
+          <button type="button" id="showTicket" aria-pressed="false" aria-controls="ticket">Jugada</button>
+        </div>
+        <section id="program" class="panel program" aria-labelledby="programTitle">
+          <div class="panel-head">
+            <h2 id="programTitle">Caballos</h2>
+            <button type="button" id="refresh" class="refresh" aria-label="Cambiar carrera" title="Cambiar carrera">↻</button>
+          </div>
+          <div id="horses" class="horses" aria-label="Caballos disponibles"></div>
+          <p id="expiry" class="expiry"></p>
+        </section>
+
+        <section id="ticket" class="panel ticket" aria-labelledby="ticketTitle">
+          <h2 id="ticketTitle">Haz tu jugada</h2>
+          <div id="selection" class="selection">Elige un caballo</div>
+          <div class="bet-types" role="group" aria-label="Tipo de apuesta">
+            <button type="button" data-bet-type="win" aria-pressed="true"><strong>Ganador</strong><small>1.º</small></button>
+            <button type="button" data-bet-type="place" aria-pressed="false"><strong>Place</strong><small>1.º–2.º</small></button>
+            <button type="button" data-bet-type="show" aria-pressed="false"><strong>Show</strong><small>1.º–3.º</small></button>
+          </div>
+          <div class="stake-control" role="group" aria-label="Importe de la apuesta en créditos">
+            <button type="button" id="stakeDown" aria-label="Reducir apuesta" disabled>−</button>
+            <div class="stake-display"><output id="stake" aria-label="Importe de la apuesta">—</output><span>Créditos</span></div>
+            <button type="button" id="stakeUp" aria-label="Aumentar apuesta" disabled>+</button>
+          </div>
+          <dl class="ticket-values">
+            <div><dt>Cuota</dt><dd id="ticketOdds">—</dd></div>
+            <div><dt>Retorno potencial</dt><dd id="potential">—</dd></div>
+            <div class="profit"><dt>Ganancia potencial</dt><dd id="profit">—</dd></div>
+          </dl>
+          <div class="ticket-actions">
+            <button type="button" id="bet" class="primary" disabled>Iniciar carrera</button>
+            <button type="button" id="demo" class="primary" hidden>Jugar demo<span class="demo-credit"> · 2.000 créditos</span></button>
+          </div>
+          <p id="stakeWarning" class="ticket-status" hidden>Saldo insuficiente para esta apuesta.</p>
+          
+          <p id="ticketStatus" class="ticket-status" role="status"></p>
+        </section>
+      </div>
+
+      <section id="result" class="panel result" hidden aria-label="Resultado de la carrera" aria-live="polite"></section>
+    </div>
+
+    <div class="broadcast-foot">
+      <div id="runningOrder" class="running-order" aria-label="Orden de los participantes"></div>
+      <nav class="camera-controls" aria-label="Cámaras de carrera">
+        <button type="button" data-camera="auto" aria-pressed="true">Auto</button>
+        <button type="button" data-camera="side" aria-pressed="false">Lateral</button>
+        <button type="button" data-camera="front" aria-pressed="false">Frontal</button>
+        <button type="button" data-camera="finish" aria-pressed="false">Meta</button>
+      </nav>
+      <button type="button" id="cinema" aria-label="Ampliar pista" title="Ampliar pista">⤢</button>
+    </div>
+  </main>
+
+  <dialog id="horseDetails" class="dialog" aria-labelledby="horseDetailsTitle">
+    <div class="dialog-heading"><h2 id="horseDetailsTitle">Ficha del caballo</h2><form method="dialog"><button aria-label="Cerrar ficha">×</button></form></div>
+    <div id="horseDetailsBody"></div>
+  </dialog>
+  <dialog id="rules" class="dialog" aria-labelledby="rulesTitle">
+    <div class="dialog-heading"><h2 id="rulesTitle">Las reglas de la pista</h2><form method="dialog"><button aria-label="Cerrar reglas">×</button></form></div>
+    <div class="rule-copy">
+      <h3>Tipos de apuesta</h3>
+      <p>Ganador paga si tu caballo termina primero. Place paga si termina primero o segundo. Show paga si termina entre los tres primeros.</p>
+      <p>El retorno total es la apuesta multiplicada por la cuota. La ganancia es el retorno menos el importe apostado. Si el caballo queda fuera de las posiciones pagadas, el retorno es cero.</p>
+      <h3>Cuotas fijas</h3>
+      <p>Velocidad, resistencia, salida, jinete, forma y adaptación a la pista determinan el peso de cada caballo. La cuota se calcula como 0,96 dividido entre la probabilidad de acertar la apuesta y se redondea hacia abajo a dos decimales.</p>
+      <h3>Una carrera por apuesta</h3>
+      <p>El servidor liquida la carrera al aceptar la apuesta. Puedes ver o saltar la repetición. El programa vence a los cinco minutos y el historial conserva el resultado con su verificación.</p>
+      <p>18+ · Juega con responsabilidad.</p>
+    </div>
+  </dialog>
+  <dialog id="history" class="dialog" aria-labelledby="historyTitle">
+    <div class="dialog-heading"><h2 id="historyTitle">Mis carreras</h2><form method="dialog"><button aria-label="Cerrar historial">×</button></form></div>
+    <div id="historyList"></div>
+  </dialog>
+  <script type="module" src="/api/v1/vlt/js/racing.js"></script>
+</body>
+</html>

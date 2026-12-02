@@ -1,0 +1,113 @@
+import { useQuery } from '@tanstack/react-query';
+import { useState } from 'react';
+import { Link, useSearchParams } from 'react-router-dom';
+import { BetSlipView, type BetSlip } from '../components/BetSlipView';
+import { TicketView } from '../components/TicketView';
+import { Empty, ErrorBox, Modal, PageTitle, Spinner, StatusBadge } from '../components/ui';
+import { get } from '../lib/api';
+import { Currency, dateTime, money, TICKET_STATUS_LABEL } from '../lib/format';
+import { NumberBalls, StarBadge, SymbolArt } from '../components/SymbolArt';
+import { playedLabel, usePlatform } from '../lib/queries';
+import { SLIP_STATUS_LABEL, useCatalog } from '../lib/sports';
+
+export function TicketsPage() {
+  const showSports = usePlatform().data?.sportsEnabled === true;
+  const [params, setParams] = useSearchParams();
+  const sports = showSports && params.get('tipo') === 'deportes';
+  return (
+    <div>
+      <PageTitle>Mis jugadas</PageTitle>
+      {showSports && (
+        <div role="group" aria-label="Tipo de jugada" className="mb-4 flex flex-wrap gap-2">
+          <button type="button" aria-pressed={!sports} onClick={() => setParams({})} className={sports ? 'btn-ghost' : 'btn-accent'}>Lotería</button>
+          <button type="button" aria-pressed={sports} onClick={() => setParams({ tipo: 'deportes' })} className={sports ? 'btn-accent' : 'btn-ghost'}>Deportes</button>
+        </div>
+      )}
+      {sports ? <SportsTickets /> : <LotteryTickets />}
+    </div>
+  );
+}
+
+function SportsTickets() {
+  const tickets = useQuery({ queryKey: ['sports', 'bets'], queryFn: () => get<BetSlip[]>('/sports/bets'), refetchInterval: 60_000 });
+  const catalog = useCatalog();
+  const [selected, setSelected] = useState<string | null>(null);
+  const open = tickets.data?.find(({ id }) => id === selected);
+  if (tickets.isPending) return <Spinner />;
+  if (tickets.error) return <ErrorBox error={tickets.error} />;
+  if (!tickets.data?.length) return <Empty>Aún no tienes cupones. <Link to="/deportes" className="font-semibold text-selva-700">Ir a la cartelera</Link></Empty>;
+
+  return (
+    <>
+      <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
+        {tickets.data.map((ticket) => (
+          <button key={ticket.id} type="button" className="card p-4 text-left transition hover:ring-selva-600" onClick={() => setSelected(ticket.id)}>
+            <div className="flex flex-wrap items-start justify-between gap-2">
+              <div>
+                <div className="font-mono font-bold">{ticket.code}</div>
+                <div className="text-xs text-black/50">{dateTime(ticket.placed_at)}</div>
+              </div>
+              <StatusBadge status={ticket.status} label={SLIP_STATUS_LABEL[ticket.status]} />
+            </div>
+            <div className="mt-2 text-sm">{money(ticket.stake, ticket.currency)} · {ticket.type === 'PARLAY' ? 'Combinada' : 'Simple'}</div>
+          </button>
+        ))}
+      </div>
+      <Modal open={!!open} onClose={() => setSelected(null)} title="Detalle del cupón">
+        {open && <BetSlipView slip={open} catalog={catalog.data} />}
+      </Modal>
+    </>
+  );
+}
+
+function LotteryTickets() {
+  const tickets = useQuery({ queryKey: ['tickets'], queryFn: () => get<any[]>('/lottery/tickets'), refetchInterval: 60_000 });
+  const [open, setOpen] = useState<any>(null);
+  if (tickets.isLoading) return <Spinner />;
+  if (!tickets.data?.length) {
+    return (
+      <Empty>
+        Aún no tienes tickets. <Link to="/jugar" className="font-semibold text-selva-700">¡Juega ahora!</Link>
+      </Empty>
+    );
+  }
+  return (
+    <>
+      <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
+        {tickets.data.map((t) => (
+          <button key={t.id} onClick={() => setOpen(t)} className="card p-4 text-left transition hover:ring-selva-600">
+            <div className="flex items-start justify-between">
+              <div>
+                <div className="font-mono font-bold tracking-wider">{t.code}</div>
+                <div className="text-xs text-black/50">
+                  {t.game_name} · {dateTime(t.sold_at)}
+                </div>
+              </div>
+              <StatusBadge status={t.status} label={TICKET_STATUS_LABEL[t.status]} />
+            </div>
+            <div className="mt-2 flex flex-wrap gap-1 text-xl">
+              {t.plays.slice(0, 10).map((p: any) => (
+                <span key={p.id} title={p.emoji ? `${p.number} ${p.name}` : `${p.modality_name} ${playedLabel(p.modality, p.number)}`} className={p.status === 'WON' ? 'rounded bg-oro-300' : ''}>
+                  {p.selection ? (
+                    <span className="inline-flex items-center gap-1">
+                      <NumberBalls numbers={p.selection} />
+                      {p.star && <StarBadge n={p.star} />}
+                    </span>
+                  ) : <SymbolArt emoji={p.emoji} number={playedLabel(p.modality, p.number)} />}
+                </span>
+              ))}
+              {t.plays.length > 10 && <span className="text-sm text-black/40">+{t.plays.length - 10}</span>}
+            </div>
+            <div className="mt-2 flex justify-between text-sm">
+              <span className="text-black/60">{money(t.total, t.currency as Currency)}</span>
+              {t.status === 'WON' && <span className="font-bold text-selva-700">+{money(t.total_win, t.currency as Currency)}</span>}
+            </div>
+          </button>
+        ))}
+      </div>
+      <Modal open={!!open} onClose={() => setOpen(null)} title="Detalle del ticket">
+        {open && <TicketView ticket={open} onChange={setOpen} />}
+      </Modal>
+    </>
+  );
+}
