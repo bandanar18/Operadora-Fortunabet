@@ -11,6 +11,8 @@ const percussionPitches = new Map([
 ]);
 
 export function setSlotTheme(theme, stage, machine, boardWrap) {
+  if (theme.art) machine.style.setProperty('--cabinet-scene', `url("${theme.art}")`);
+  if (theme.bonusArt) machine.style.setProperty('--cabinet-bonus-scene', `url("${theme.bonusArt}")`);
   if (!theme.effect) return;
   activeTheme = theme;
   cabinet = machine;
@@ -34,18 +36,11 @@ export function setSlotTheme(theme, stage, machine, boardWrap) {
 export function playSlotEffect(duration) {
   if (!effectLayer || window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
   motion?.cancel();
-  motion = effectLayer.animate(
-    [
-      { opacity: 0, transform: 'var(--effect-start, scale(.92))' },
-      { opacity: 'var(--effect-opacity, .7)', offset: .34 },
-      { opacity: 0, transform: 'var(--effect-end, scale(1.06))' },
-    ],
-    { duration, easing: 'ease-out' },
-  );
+  motion = pulseSlotEffect(effectLayer, duration);
   if (activeTheme.art && !cabinet.classList.contains('free') &&
       ['train', 'dunes'].includes(activeTheme.effect)) {
     sceneMotion?.cancel();
-    const surface = cabinet.closest('.stage');
+    const surface = cabinet.querySelector('.slot-service');
     const current = getComputedStyle(surface).backgroundPosition;
     sceneMotion = surface.animate(
       [
@@ -58,8 +53,19 @@ export function playSlotEffect(duration) {
   }
 }
 
-export function playSlotWin(wins, sound) {
-  if (activeTheme?.effect !== 'salsa') return false;
+export function pulseSlotEffect(layer, duration) {
+  return layer.animate(
+    [
+      { opacity: 0, transform: 'var(--effect-start, scale(.92))' },
+      { opacity: 'var(--effect-opacity, .7)', offset: .34 },
+      { opacity: 0, transform: 'var(--effect-end, scale(1.06))' },
+    ],
+    { duration, easing: 'ease-out' },
+  );
+}
+
+export function playSlotWin(wins, sound, theme = activeTheme) {
+  if (theme?.effect !== 'salsa') return false;
   const frequencies = [...new Set(wins.map((win) => percussionPitches.get(win.sym) ?? 220))];
   frequencies.forEach((frequency, index) => {
     const at = index * .06;

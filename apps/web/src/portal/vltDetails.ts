@@ -31,6 +31,25 @@ type Guide = {
 const number = new Intl.NumberFormat('es-VE', { maximumFractionDigits: 2 });
 
 export function gameGuide(game: VltGame, info?: VltGameInfo): Guide {
+  if (game.id === 'recta-final') return {
+    format: '8 caballos por carrera',
+    payment: 'Ganador y Exacta',
+    features: [
+      { title: 'Rondas compartidas', text: 'El tablero cierra cada 100 segundos y liquida el boleto de la ronda.' },
+      { title: 'Ganador y Exacta', text: 'La diagonal paga al ganador. Fuera de la diagonal, la fila marca el primero y la columna el segundo.' },
+      { title: 'Bono de carrera', text: 'En algunas rondas se duplican o triplican los pagos acertados.' },
+    ],
+    steps: ['Elige una ficha y toca una cuota.', 'Puedes retirar fichas antes de que cierre la ronda.', 'Consulta la llegada y el historial cuando se publique el resultado.'],
+  };
+  if (game.id === 'club-frutal') return {
+    format: '5 × 3 · Rodillos × filas',
+    payment: '10 líneas fijas',
+    features: [
+      { title: 'Pago desde tres símbolos', text: 'Las combinaciones se forman desde el primer rodillo y pagan con tres, cuatro o cinco símbolos consecutivos.' },
+      { title: 'Gabinete arcade', text: 'Incluye tabla de pagos, historial y controles de velocidad.' },
+    ],
+    steps: ['Elige el importe de la jugada.', 'Pulsa Girar para iniciar una ronda.', 'Consulta la tabla de pagos y el historial desde el menú.'],
+  };
   if (game.category === 'carreras') return {
     format: game.tag.split(' · ')[0],
     payment: 'Ganador, Place y Show',

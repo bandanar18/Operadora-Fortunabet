@@ -58,7 +58,7 @@ VLT = (
              "Verifique identificador de terminal, versión, conectividad, periféricos y fecha y hora. "
              "Anote quién abre la sesión y confirme que el equipo se encuentra en ambiente de prueba."),
             ("3. Recorrido de la terminal",
-             "El catálogo de demostración incluye 40 tragamonedas, Ruleta del Eclipse, FortunaZoo e Hipódromo Royale. "
+             "El catálogo incluye 51 tragamonedas, Ruleta del Eclipse, FortunaZoo, Hipódromo Royale y Recta Final. "
              "Abra un juego y revise las reglas, el saldo de créditos y la apuesta antes de confirmar el giro o la jugada."),
             ("4. Retener rodillos",
              "En las tragamonedas, pulse Retener debajo de uno o varios rodillos. Pulse el mismo botón para desmarcarlo. "

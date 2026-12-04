@@ -21,7 +21,7 @@ Si ya existe `apps/api/.env`, conserva tu configuración y agrega las variables 
 | Ruta | Contenido |
 | --- | --- |
 | `/` | Portada de la operadora con accesos a terminales VLT, documentación y soporte |
-| `/productos`, `/productos/vlt` | Catálogo de 53 maquinitas con búsqueda y filtros, y ficha de terminales VLT |
+| `/productos`, `/productos/vlt` | Catálogo de 55 maquinitas con búsqueda y filtros, y ficha de terminales VLT |
 | `/maquinitas/:id` | Ficha del juego con características, capturas, ayuda y manual en PDF |
 | `/maquinitas/:id/jugar` | Juego demo con interfaz vintage, historial y verificación de rondas |
 | `/nosotros`, `/faq`, `/soporte`, `/contacto` | Presentación de la operadora, preguntas frecuentes, ayuda y formulario |
@@ -33,9 +33,9 @@ Si ya existe `apps/api/.env`, conserva tu configuración y agrega las variables 
 
 Las terminales VLT se presentan como una propuesta en evaluación. La plataforma opera en modo de demostración con saldos ficticios. Para mostrar el enlace de WhatsApp en Contacto, configura `PORTAL_WHATSAPP` con el número comercial de Fortuna.Bet en formato internacional, solo dígitos. El formulario funciona con la bandeja del backoffice.
 
-Los juegos de maquinitas se integraron desde [FORTUNA_BLT, rama principal en el commit 83e7393](https://github.com/marketplace2023/FORTUNA_BLT/tree/83e7393a4d30dd252ff190afb4650fbc65f6b6c2). Las diez tragamonedas de azar (bingo, keno, cartas, póquer y raspaditos) se tomaron del [commit 1fc2fb0](https://github.com/marketplace2023/FORTUNA_BLT/commit/1fc2fb09d3e11788fc97a2fdce5fd249e794a1d3). La API sirve sus pantallas y recursos en `/api/v1/vlt`. Al abrir una demo, cada sesión nueva recibe 2.000 créditos ficticios compartidos entre las maquinitas. El botón **Recargar créditos demo** repone el saldo hasta 2.000 créditos cuando está por debajo de ese importe. El historial VLT se guarda en `apps/api/storage/vlt` con su propio libro de rondas. El código, los activos, las fichas PAR y las notas de terceros residen en `apps/api/vlt`.
+Los juegos VLT se sincronizaron con [FORTUNA_BLT, rama principal en el commit 47321a4](https://github.com/marketplace2023/FORTUNA_BLT/tree/47321a4f117e189838d398acd8c191910207e8b7). Esta versión incorpora Club Frutal, Recta Final, la ruleta PixiJS de FortunaZoo y el gabinete arcade de las tragamonedas. La API sirve las pantallas y los recursos en `/api/v1/vlt`. Al abrir una demo, cada sesión nueva recibe 2.000 créditos ficticios compartidos entre las maquinitas. El botón **Recargar créditos demo** repone el saldo hasta 2.000 créditos cuando está por debajo de ese importe. El historial VLT se guarda en `apps/api/storage/vlt` con su propio libro de rondas. El código, los activos, las fichas PAR y las notas de terceros residen en `apps/api/vlt`.
 
-Las 50 tragamonedas tienen un botón **Retener** por rodillo. La selección mantiene los símbolos visibles durante el próximo giro manual hasta que el motor revela el resultado. En modo **Auto**, los botones quedan deshabilitados. Ruleta del Eclipse, FortunaZoo e Hipódromo Royale usan sus controles de mesa, rueda y pista.
+El botón **Gabinete clásico · Retener** abre la presentación anterior en las 50 tragamonedas que la admiten. **Retener** mantiene los símbolos visibles durante el próximo giro manual hasta que el motor revela el resultado. Recta Final reserva las fichas mientras la ronda está abierta, liquida el boleto al cierre y muestra la foto del resultado al terminar. Los videos de las carreras no forman parte del código publicado por FORTUNA_BLT.
 
 ## Manuales operativos
 

@@ -9,6 +9,7 @@ import { playWays } from '../engine/ways.js';
 import { playAnywhere } from '../engine/anywhere.js';
 import { createRoulettePlay, publicRoulette, rouletteMath, roulettePar } from '../engine/roulette.js';
 import { buildRacing, racingInfo } from './racing.js';
+import { buildRecordedRace, recordedRaceInfo } from './recta-final.js';
 import { buildZoo, publicZoo } from './fortunazoo.js';
 
 const here = path.dirname(fileURLToPath(import.meta.url));
@@ -53,6 +54,7 @@ export function readPar(id) {
  */
 export function buildGame(def, scale = 1) {
   if (def.zoo) return buildZoo(def);
+  if (def.recordedRace) return buildRecordedRace(def);
   if (def.engine === 'roulette') {
     const math = rouletteMath(def);
     return { def, math, configHash: sha256(canonical(math)), scale: 1, play: createRoulettePlay(math), par: roulettePar(math) };
@@ -75,6 +77,7 @@ export function buildGame(def, scale = 1) {
     strips,
     maxWin: def.maxWin,
     lines: def.lines,
+    minMatch: def.minMatch,
     fullScreenMult: def.fullScreenMult,
     feature: def.feature,
     ladder: def.ladder,
@@ -124,6 +127,7 @@ const waysCount = (d) => (d.engine === 'ways' ? d.rows ** d.cols : null);
 /** Información pública que necesita el cliente: nada de tiras ni pesos. */
 export function publicInfo(game, settings) {
   if (game.def.zoo) return publicZoo(game, settings, BETS);
+  if (game.def.recordedRace) return recordedRaceInfo(game, settings, BETS);
   if (game.def.engine === 'race') return racingInfo(game, settings, BETS);
   const d = game.def;
   if (d.engine === 'roulette') {
@@ -141,7 +145,7 @@ export function publicInfo(game, settings) {
   const unit = 1 / d.payDiv;
   const paytable = Object.entries(game.math.pay).map(([sym, arr]) => {
     let labels;
-    if (d.engine === 'lines') labels = [`${d.cols} en línea`];
+    if (d.engine === 'lines') labels = arr.map((_, i) => `${(d.minMatch ?? d.cols) + i} en línea`);
     else if (d.engine === 'ways') labels = arr.map((_, i) => `${i + 3}`);
     else labels = d.tiers.map((t, i) => (i + 1 < d.tiers.length ? `${t}-${d.tiers[i + 1] - 1}` : `${t}+`));
     return { sym, pays: arr.map((v, i) => ({ label: labels[i], x: v * unit })) };
@@ -156,6 +160,7 @@ export function publicInfo(game, settings) {
     rows: d.rows,
     ways: waysCount(d),
     lines: d.lines || null,
+    ...(d.minMatch && { minMatch: d.minMatch }),
     theme: d.theme,
     cover: d.cover,
     symbols: d.symbols,
@@ -191,6 +196,13 @@ export function publicInfo(game, settings) {
 
 /** Liquida una ronda o reproduce un asiento registrado, en unidades del libro. */
 export function settleRound(game, rng, bet, input) {
+  if (game.def.recordedRace?.bonus) {
+    if (!input?.tickets?.length || input.tickets.reduce((total, ticket) => total + ticket.units, 0) !== bet) {
+      throw new Error('Total de fichas incoherente');
+    }
+    const result = game.play(rng, input);
+    return { result, win: result.paid };
+  }
   if (game.def.engine === 'roulette') {
     const stakes = input;
     if (!stakes?.length || stakes.reduce((total, s) => total + s.units, 0) !== bet) throw new Error('Apuesta de ruleta incoherente');

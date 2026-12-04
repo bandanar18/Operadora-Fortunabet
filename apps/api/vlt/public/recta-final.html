@@ -1,0 +1,34 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#08132c">
+  <title>Recta Final · VLT Royale</title>
+  <link rel="icon" href="/marca/operadora-icon.png">
+  <link rel="stylesheet" href="/api/v1/vlt/css/recta-final.css">
+</head>
+<body>
+  <main id="cabinet" data-phase="loading" aria-label="Recta Final">
+    <p id="loading" role="status">Abriendo Recta Final…</p>
+    <aside id="race-outcome" class="race-outcome" aria-labelledby="outcome-title" hidden>
+      <button id="outcome-dismiss" type="button" aria-label="Cerrar aviso del resultado">×</button>
+      <h2 id="outcome-title"></h2>
+      <p id="outcome-prize" hidden></p>
+      <p id="outcome-race"></p>
+    </aside>
+    <div class="sr-only">
+      <p role="status"><strong id="status"></strong> <span id="detail"></span></p>
+      <p id="outcome-announcement" role="status" aria-atomic="true"></p>
+      <span>Saldo: <output id="balance">—</output></span>
+      <ol id="podium" aria-label="Posiciones finales" hidden>
+        <li>Ganador <strong id="winner"></strong></li>
+        <li>Segundo <strong id="place"></strong></li>
+        <li>Tercero <strong id="show"></strong></li>
+      </ol>
+    </div>
+  </main>
+  <script type="importmap">{"imports":{"pixi.js":"/api/v1/vlt/vendor/pixi/pixi.min.mjs"}}</script>
+  <script type="module" src="/api/v1/vlt/js/recta-final.js"></script>
+</body>
+</html>

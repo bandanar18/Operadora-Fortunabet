@@ -40,6 +40,8 @@ export class Store {
     this.rounds = new Map();
     this.rouletteRequests = new Map();
     this.raceOffers = new Map();
+    this.rectaTickets = new Map();
+    this.rectaHistory = new Map();
     for (const e of this.ledger.entries) this.apply(e);
   }
 
@@ -55,6 +57,14 @@ export class Store {
       this.rounds.set(e.roundId, e);
       if (e.requestId) this.rouletteRequests.set(`${e.playerId}:${e.requestId}`, e);
       if (e.gameId === 'hipodromo-royale' && e.input?.offerId) this.raceOffers.set(`${e.playerId}|${e.input.offerId}`, e);
+      if (e.gameId === 'recta-final' && Number.isInteger(e.input?.program)) {
+        this.rectaTickets.delete(e.playerId);
+        const history = this.rectaHistory.get(e.playerId) ?? [];
+        history.push(e);
+        this.rectaHistory.set(e.playerId, history);
+      }
+    } else if (e.type === 'recta_ticket') {
+      this.rectaTickets.set(e.playerId, e);
     } else if (e.type === 'credit') {
       this.balances.set(e.playerId, (this.balances.get(e.playerId) || 0) + e.amount);
     }
@@ -67,6 +77,10 @@ export class Store {
   }
 
   balance(playerId) { return this.balances.get(playerId) || 0; }
+
+  availableBalance(playerId) {
+    return this.balance(playerId) - (this.rectaTickets.get(playerId)?.bet ?? 0);
+  }
 
   save() {
     const tmp = this.file + '.tmp';

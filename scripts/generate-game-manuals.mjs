@@ -2,7 +2,7 @@
 /**
  * Genera el manual en PDF de cada maquinita a partir de la matemática del catálogo VLT.
  *
- *   node scripts/generate-game-manuals.mjs              PDF de los 53 juegos
+ *   node scripts/generate-game-manuals.mjs              PDF de los 55 juegos
  *   node scripts/generate-game-manuals.mjs --capturas   además, renueva las capturas (API encendida)
  *   node scripts/generate-game-manuals.mjs --capturas-ayuda   renueva solo las capturas de ayuda
  *   node scripts/generate-game-manuals.mjs --solo=koi-dorado,fortunazoo
@@ -81,7 +81,7 @@ function symbolArt(id, sym, info) {
     const [file, cols, order] = skin;
     return `<img class="sym" src="${fileUrl(join(ASSETS, file))}" data-cols="${cols}" data-cell="${order.indexOf(sym)}" alt="">`;
   }
-  const own = join(ASSETS, 'expansion', id, `${sym}.webp`);
+  const own = id === 'club-frutal' ? join(ASSETS, id, `${sym}.webp`) : join(ASSETS, 'expansion', id, `${sym}.webp`);
   if (existsSync(own)) return `<img class="sym" src="${fileUrl(own)}" alt="">`;
   return `<span class="sym glyph">${esc(info.symbols?.[sym]?.g || '')}</span>`;
 }
@@ -177,7 +177,9 @@ function linesRules(def, info) {
   }
 
   const formation = [
-    `Una línea paga cuando sus ${words(def.cols)} posiciones muestran el mismo símbolo o un comodín. No hay premios por combinaciones parciales.`,
+    def.minMatch
+      ? `Una línea paga desde ${words(def.minMatch)} símbolos iguales consecutivos, empezando por el primer rodillo.`
+      : `Una línea paga cuando sus ${words(def.cols)} posiciones muestran el mismo símbolo o un comodín. No hay premios por combinaciones parciales.`,
     'Cada línea se evalúa de forma independiente y se suman las ganancias de todas las líneas.',
     'Las ganancias se expresan como múltiplo de la apuesta total de la jugada.',
     def.fullScreenMult > 1 && `El multiplicador de pantalla llena se aplica después de sumar las líneas.`,
@@ -279,7 +281,7 @@ function paytable(def, info) {
 
 function symbolPaytable(def, info) {
   const head = def.engine === 'lines'
-    ? ['Símbolo', '', `${def.cols} en línea`]
+    ? ['Símbolo', '', ...info.paytable[0].pays.map((p) => p.label)]
     : ['Símbolo', '', ...info.paytable[0].pays.map((p) => (def.engine === 'ways' ? `${p.label} rodillos` : `${p.label.replace('-', ' a ').replace('+', ' o más')}`))];
   const rows = info.paytable.map(({ sym, pays }) => [symbolArt(def.id, sym, info), `<strong>${esc(symName(info, sym))}</strong>`, ...pays.map((p) => mult(p.x))]);
   const unit = def.engine === 'ways' ? 'veces la apuesta total por cada combinación' : 'veces la apuesta total';
@@ -331,8 +333,12 @@ function controlsSection(def) {
     '<strong>Girar</strong> (o barra espaciadora): inicia la jugada. Durante el modo automático, el mismo botón lo detiene.',
     '<strong>Auto</strong>: juega 10, 25, 50, 100, 250 o 500 jugadas seguidas. Se detiene con Parar, si falta saldo o, si así se indica, al activarse una función.',
     '<strong>Turbo</strong>: acorta las animaciones. No cambia los resultados.',
-    `<strong>Retener</strong>: debajo de cada rodillo. Mantiene a la vista los símbolos del rodillo marcado durante el próximo giro manual, hasta que se revela el resultado. Es una ayuda visual: el servidor determina todos los símbolos y premios. Se deshabilita en modo Auto.`,
+    def.id !== 'club-frutal' && '<strong>Retener</strong>: disponible en el gabinete clásico. Mantiene a la vista los símbolos marcados durante el siguiente giro manual, hasta que se revela el resultado. Se deshabilita en modo Auto.',
     '<strong>Menú</strong>: abre la tabla de pagos, las reglas y el historial. El ícono del altavoz activa o silencia el sonido.',
+  ] : def.recordedRace ? [
+    '<strong>Fichas</strong>: elige el importe y toca una cuota del tablero.',
+    '<strong>Deshacer o limpiar</strong>: retira fichas antes de que cierre la ronda.',
+    '<strong>Ver llegada e historial</strong>: consulta los resultados, los pagos y la foto de llegada.',
   ] : def.engine === 'race' ? [
     '<strong>Caballos</strong>: lista los ocho participantes con su cuota. El botón <em>i</em> abre las cualidades de cada caballo. El botón de actualizar pide un programa nuevo sin cobrar.',
     '<strong>Ganador, Place y Show</strong>: eligen la modalidad. La cuota mostrada corresponde a la modalidad elegida.',
@@ -359,11 +365,17 @@ function controlsSection(def) {
 function rulesSection(def, info) {
   const items = [
     'Cada jugada se resuelve en el servidor con un generador de números aleatorios antes de mostrar la animación. Ni la animación ni los controles de presentación cambian el resultado.',
-    'La apuesta se descuenta al iniciar la jugada. Los premios, incluidos los de funciones y bonus, se acreditan al cerrar la ronda.',
-    `El premio máximo de una ronda es ${num(def.maxWin)} veces la apuesta total. Al alcanzarlo, la ronda termina y se paga ese tope.`,
+    def.recordedRace
+      ? 'El importe del boleto queda reservado mientras la ronda está abierta. Al cierre se liquida el boleto y se acreditan los pagos.'
+      : 'La apuesta se descuenta al iniciar la jugada. Los premios, incluidos los de funciones y bonus, se acreditan al cerrar la ronda.',
+    def.recordedRace
+      ? `El retorno máximo de una ficha ganadora, incluido un bono triple, es ${num(info.maxWin)} veces su importe.`
+      : `El premio máximo de una ronda es ${num(def.maxWin)} veces la apuesta total. Al alcanzarlo, la ronda termina y se paga ese tope.`,
     'El saldo se registra en unidades de 1/10.000 de crédito. Los pagos se redondean hacia abajo a esa unidad y la pantalla muestra dos decimales.',
     'Un mal funcionamiento de la terminal o del sistema anula las jugadas y los pagos afectados. Una ronda ya registrada se conserva en el historial aunque se interrumpa la conexión.',
-    'Desde Historial, la opción Verificar reproduce cualquier ronda propia a partir de su semilla y su configuración, y compara el resultado con el registro.',
+    def.recordedRace
+      ? 'En Historial se conservan los boletos propios con la llegada, las fichas y el pago registrado.'
+      : 'Desde Historial, la opción Verificar reproduce cualquier ronda propia a partir de su semilla y su configuración, y compara el resultado con el registro.',
     `Este manual corresponde a la versión matemática ${info.configHash.slice(0, 16)}. Si la configuración cambia, se publica un manual nuevo.`,
     'Solo pueden jugar personas mayores de edad. Fije un límite de tiempo y de gasto antes de empezar. Puede solicitar la autoexclusión desde su cuenta.',
   ];
@@ -442,7 +454,28 @@ function zooBody(def, info) {
   };
 }
 
+function recordedRaceBody(def, info) {
+  const specs = [
+    ['Tipo de juego', 'Carreras grabadas con rondas compartidas'],
+    ['Participantes', '8 caballos'],
+    ['Cierre de ronda', 'Cada 100 segundos'],
+    ['Modalidades', 'Ganador y Exacta'],
+    ['Valor por ficha', `${credits(info.bets[0])} a ${credits(info.bets.at(-1))}`],
+    ['Retorno teórico', `${pct(info.rtp)} a ${pct(info.maxRtp)} según la selección`],
+    ['Versión matemática', `<code>${info.configHash.slice(0, 16)}</code>`],
+  ];
+  const pages = [section('Cómo se juega', list([
+    'La diagonal paga cuando el caballo elegido llega primero.',
+    'Para Exacta, la fila indica el primer caballo y la columna, el segundo. Ambos deben llegar en ese orden.',
+    `El servidor selecciona el resultado entre ${def.recordedRace.races.length} carreras grabadas, con la misma probabilidad para cada carrera.`,
+    'La cuota indicada incluye la ficha ganadora. Un bono puede duplicar o triplicar ese pago.',
+    'La foto de llegada se muestra cuando se publica el resultado.',
+  ]))];
+  return { specs, pages };
+}
+
 function raceBody(def, info) {
+  if (def.recordedRace) return recordedRaceBody(def, info);
   const m = def.model;
   const specs = [
     ['Tipo de juego', ENGINE_LABEL.race],
@@ -600,7 +633,8 @@ function findBrowser() {
 async function launchBrowser() {
   const profile = mkdtempSync(join(tmpdir(), 'fortunabet-manuales-'));
   const proc = spawn(findBrowser(), [
-    '--headless=new', '--disable-gpu', '--no-first-run', '--no-default-browser-check', '--hide-scrollbars',
+    '--headless=new', '--use-angle=swiftshader', '--enable-unsafe-swiftshader',
+    '--no-first-run', '--no-default-browser-check', '--hide-scrollbars',
     '--remote-debugging-port=0', '--allow-file-access-from-files', `--user-data-dir=${profile}`, 'about:blank',
   ], { stdio: 'ignore' });
   let endpoint;
@@ -670,23 +704,40 @@ function apiBase() {
 
 async function capture(browser, id, { gameScreen, helpScreen }) {
   const p = await browser.page();
+  const url = `${apiBase()}/api/v1/vlt/play/${id}`;
+  async function waitFor(expression, label) {
+    for (let i = 0; i < 100; i++) {
+      if (await p.evaluate(expression)) return;
+      await delay(180);
+    }
+    const status = await p.evaluate('document.querySelector("#loading, #message")?.textContent');
+    throw new Error(`No se pudo capturar ${label} de ${id}: ${status ?? 'sin estado'}`);
+  }
   try {
-    await p.goto(`${apiBase()}/api/v1/vlt/play/${id}`);
-    await delay(1200);
-    await p.evaluate(`(() => { const b = [...document.querySelectorAll('button')].find((x) => /jugar demo|empezar|entrar|jugar/i.test(x.textContent) && x.offsetParent); b?.click(); return !!b; })()`);
-    await delay(gameScreen ? 3500 : 800);
+    await p.goto(`${apiBase()}/api/v1/vlt/me`);
+    const active = await p.evaluate(`fetch('/api/v1/vlt/auth/demo', {
+      method: 'POST', headers: {'Content-Type': 'application/json'}, body: '{}'
+    }).then(r => r.ok)`);
+    if (!active) throw new Error('No se pudo abrir el saldo de la sesión de capturas.');
+    await p.goto(url);
+    const updated = await p.evaluate('Boolean(document.querySelector("#arcade[data-game], #cabinet, #wheelMount"))');
+    if (updated) {
+      await waitFor('Boolean(document.querySelector("#arcade[data-view=game], #cabinet[data-phase=open], #wheelMount canvas"))', 'el gabinete');
+    } else {
+      await delay(1400);
+    }
     await p.evaluate('document.fonts.ready.then(() => true)');
     if (gameScreen) writeFileSync(join(CAPTURES, `${id}.jpg`), await p.screenshot());
     if (helpScreen) {
-      let ready = false;
-      for (let i = 0; i < 30 && !ready; i++) {
-        ready = await p.evaluate(`(() => {
+      if (updated) {
+        await p.goto(`${url}?vista=ayuda`);
+        await waitFor('Boolean(document.querySelector("#arcade[data-view=pay], #cabinet[data-page=help], #rules[open]"))', 'la ayuda');
+      } else {
+        await waitFor(`(() => {
           if (!document.querySelector('.help-center[open]')) document.querySelector('#menuBtn, #rulesBtn')?.click();
           return !!document.querySelector('.help-center[open] .hc-content');
-        })()`);
-        if (!ready) await delay(250);
+        })()`, 'la ayuda');
       }
-      if (!ready) throw new Error(`No se pudo abrir la ayuda de ${id}.`);
       await p.evaluate('Promise.all([...document.querySelectorAll(".help-center img")].map((img) => img.decode().catch(() => {}))).then(() => true)');
       writeFileSync(join(CAPTURES, `${id}-ayuda.jpg`), await p.screenshot());
     }

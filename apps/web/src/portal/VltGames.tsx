@@ -121,7 +121,8 @@ function activateDemo(refill: boolean) {
 }
 
 function VltDemo({ game }: { game: VltGame }) {
-  const gameUrl = `${GAME_API}/play/${game.id}`;
+  const [classic, setClassic] = useState(false);
+  const gameUrl = `${GAME_API}/play/${game.id}${classic ? '?gabinete=clasico' : ''}`;
   const [frame, setFrame] = useState(0);
   const started = useRef(false);
   const { mutate, isPending, isError, data, variables } = useMutation({
@@ -149,6 +150,11 @@ function VltDemo({ game }: { game: VltGame }) {
             </button>
           )}
           <Link className="portal-button portal-secondary" to={`${gamePage(game.id)}#ayuda`}><BookOpen size={17} /> Ayuda y manual</Link>
+          {frame > 0 && game.category === 'tragamonedas' && game.id !== 'club-frutal' && (
+            <button className="portal-button portal-secondary" type="button" onClick={() => setClassic(!classic)}>
+              {classic ? 'Gabinete arcade' : 'Gabinete clásico · Retener'}
+            </button>
+          )}
           {frame > 0 && <a className="portal-button portal-secondary" href={gameUrl} target="_blank" rel="noopener noreferrer">Abrir en otra pestaña <ArrowUpRight size={17} /></a>}
         </div>
       </div>

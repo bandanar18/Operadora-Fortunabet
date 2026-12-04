@@ -10,6 +10,8 @@ import { normalizeRouletteBets } from './engine/roulette.js';
 import { Drbg, newSeed } from './rng.js';
 import { toUnits, toCredits, canonical, sha256, randomId } from './util.js';
 import { RACING_ID, RACING_PLACES, raceCard } from './games/racing.js';
+import { RECTA_FINAL_ID } from './games/recta-final.js';
+import { setupRectaFinal } from './recta-final-rounds.js';
 
 // Game math and round settlement come from FORTUNA_BLT's original server.
 export const VLT_MOUNT = '/api/v1/vlt';
@@ -21,10 +23,12 @@ const COOKIE_NAME = 'fortuna_vlt_demo';
 const MIME = {
   '.html': 'text/html; charset=utf-8',
   '.js': 'text/javascript; charset=utf-8',
+  '.mjs': 'text/javascript; charset=utf-8',
   '.css': 'text/css; charset=utf-8',
   '.png': 'image/png',
   '.webp': 'image/webp',
   '.glb': 'model/gltf-binary',
+  '.woff2': 'font/woff2',
 };
 
 const SKINS = {
@@ -46,6 +50,7 @@ const CLASSIC_COVERS = {
   'faraon-dorado': '/assets/pharaoh/temple.png',
   'fiesta-dulce': '/assets/sweet/patisserie.png',
   'hipodromo-royale': '/assets/racing/grounds.png',
+  'club-frutal': '/assets/club-frutal/cover.webp',
 };
 
 class HttpError extends Error {
@@ -167,7 +172,7 @@ export function createVltHandler({ dataDir }) {
     id: player.id,
     username: player.username,
     demo: true,
-    balance: toCredits(store.balance(player.id)),
+    balance: toCredits(store.availableBalance(player.id)),
   });
 
   const archivedBuilds = new Map();
@@ -203,7 +208,12 @@ export function createVltHandler({ dataDir }) {
 
   const spinView = (e, result) => ({
     roundId: e.roundId, seq: e.seq, hash: e.hash, configHash: e.cfg, seed: e.seed, resultHash: e.rh,
-    bet: toCredits(e.bet), win: toCredits(e.win), balance: toCredits(e.bal), result, ts: e.stakes ? e.ts : undefined,
+    bet: toCredits(e.bet), win: toCredits(e.win), balance: toCredits(e.available ?? e.bal), result, ts: e.stakes ? e.ts : undefined,
+  });
+
+  const recta = setupRectaFinal({
+    store, game: (hash) => hash ? gameForHash(RECTA_FINAL_ID, hash) : games.get(RECTA_FINAL_ID),
+    route, fail, requirePlayer, replay, spinView, chips: BETS,
   });
 
   const gallery = CATALOG.flatMap((definition) => {
@@ -285,7 +295,7 @@ export function createVltHandler({ dataDir }) {
       bet = toUnits(betC);
     }
     if (!s.enabled) fail(403, 'Juego deshabilitado');
-    const before = store.balance(p.id);
+    const before = store.availableBalance(p.id);
     if (before < bet) fail(402, 'Saldo insuficiente');
     if (stakes && !Number.isSafeInteger(before - bet + bet * g.par.maxWin)) {
       fail(400, 'El importe supera la precisión admitida para liquidar la ronda');
@@ -298,14 +308,14 @@ export function createVltHandler({ dataDir }) {
     const roundId = 'R' + Date.now().toString(36).toUpperCase() + randomId(3).toUpperCase();
     const e = store.append({
       type: 'round', roundId, playerId: p.id, demo: p.demo ? true : undefined, gameId: g.def.id, cfg: g.configHash,
-      bet, win, bal: before - bet + win, seed, rh, feat, stakes, requestId, number: result.number,
+      bet, win, bal: store.balance(p.id) - bet + win, available: before - bet + win, seed, rh, feat, stakes, requestId, number: result.number,
     });
     return spinView(e, result);
   });
 
   function raceReceipt(e) {
     const g = gameForHash(e.gameId, e.cfg);
-    return { roundId: e.roundId, configHash: e.cfg, seed: e.seed, resultHash: e.rh, bet: toCredits(e.bet), win: toCredits(e.win), balance: toCredits(store.balance(e.playerId)), result: g.play(new Drbg(e.seed), e.input) };
+    return { roundId: e.roundId, configHash: e.cfg, seed: e.seed, resultHash: e.rh, bet: toCredits(e.bet), win: toCredits(e.win), balance: toCredits(store.availableBalance(e.playerId)), result: g.play(new Drbg(e.seed), e.input) };
   }
 
   route('GET', '/racing/card', (req) => {
@@ -341,12 +351,12 @@ export function createVltHandler({ dataDir }) {
     if (!s.enabled) fail(403, 'Hipódromo deshabilitado');
     if (typeof body.horseId !== 'number' || !Number.isInteger(horseId) || !g.def.model.horses.some(h => h.id === horseId)) fail(400, 'Caballo inválido');
     if (typeof body.bet !== 'number' || !BETS.includes(betC) || betC < s.minBet || betC > s.maxBet) fail(400, 'Apuesta no permitida');
-    const bet = toUnits(betC), before = store.balance(p.id);
+    const bet = toUnits(betC), before = store.availableBalance(p.id);
     if (before < bet) fail(402, 'Saldo insuficiente');
     const seed = newSeed(), input = { offerSeed: offer.offerSeed, offerId, horseId, betType };
     const result = g.play(new Drbg(seed), input);
     const win = Math.floor(result.win * bet + 1e-6);
-    const e = store.append({ type: 'round', roundId: 'H' + Date.now().toString(36).toUpperCase() + randomId(3).toUpperCase(), playerId: p.id, demo: p.demo || undefined, gameId: RACING_ID, cfg: g.configHash, bet, win, bal: before - bet + win, seed, input, rh: sha256(canonical(result)) });
+    const e = store.append({ type: 'round', roundId: 'H' + Date.now().toString(36).toUpperCase() + randomId(3).toUpperCase(), playerId: p.id, demo: p.demo || undefined, gameId: RACING_ID, cfg: g.configHash, bet, win, bal: store.balance(p.id) - bet + win, seed, input, rh: sha256(canonical(result)) });
     return raceReceipt(e);
   });
 
@@ -379,13 +389,15 @@ export function createVltHandler({ dataDir }) {
 
   return async function handleVlt(req, res) {
     try {
-      const pathname = decodeURIComponent(new URL(req.url, 'http://localhost').pathname);
+      const url = new URL(req.url, 'http://localhost');
+      const pathname = decodeURIComponent(url.pathname);
       for (const { method, re, keys, handler } of routes) {
         if (method !== req.method) continue;
         const match = re.exec(pathname);
         if (!match) continue;
         const params = Object.fromEntries(keys.map((key, i) => [key, match[i + 1]]));
         const body = await readJson(req);
+        recta.settleDue();
         return send(res, 200, await handler(req, params, body, res));
       }
 
@@ -394,6 +406,11 @@ export function createVltHandler({ dataDir }) {
       if (gameId) {
         const game = games.get(gameId);
         if (!game || !store.gameSettings(gameId).enabled) fail(404, 'Juego no disponible');
+        if (gameId === RECTA_FINAL_ID) return streamStatic(req, res, 'recta-final.html');
+        const skin = SKINS[gameId] ?? gameId;
+        const arcade = `arcade/${skin}.html`;
+        if ((gameId === 'club-frutal' || url.searchParams.get('gabinete') !== 'clasico')
+          && fs.existsSync(path.join(PUBLIC_DIR, arcade))) return streamStatic(req, res, arcade);
         return streamStatic(req, res, `${SKINS[gameId] ?? 'play'}.html`);
       }
       if (!/^\/(assets|css|js|vendor)\/[\w./-]+$/.test(pathname)) fail(404, 'Ruta no encontrada');
